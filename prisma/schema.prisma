@@ -22,7 +22,42 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// TODO (núcleo): model Local  { ... }
-// TODO (núcleo): model Evento { ... }
-// TODO (bônus):  model Participante { ... }
-// TODO (bônus):  model Inscricao    { ... }
+model Local {
+  id      Int      @id @default(autoincrement())
+  nome    String
+  email   String   @unique
+  eventos Evento[]
+}
+
+model Evento {
+  id         Int         @id @default(autoincrement())
+  titulo     String
+  data       String
+  vagas      Int
+
+  localId    Int
+  local      Local       @relation(fields: [localId], references: [id])
+  
+  inscricoes Inscricao[] // Um evento tem várias inscrições (participantes)
+}
+
+model Participante {
+  id         Int         @id @default(autoincrement())
+  nome       String      // Texto obrigatório
+  email      String      @unique // Texto obrigatório e único
+  
+  inscricoes Inscricao[] // Um participante se inscreve em vários eventos
+}
+
+model Inscricao {
+  id             Int          @id @default(autoincrement())
+  
+  participanteId Int
+  participante   Participante @relation(fields: [participanteId], references: [id])
+  
+  eventoId       Int
+  evento         Evento       @relation(fields: [eventoId], references: [id])
+
+  // Garante que o mesmo participante não se inscreva duas vezes no mesmo evento
+  @@unique([participanteId, eventoId])
+}
